@@ -21,7 +21,7 @@ function item_disguise:onDespawn(sim)
 	sim:removeTrigger(simdefs.TRG_UNIT_APPEARED, self)
 end
 
-local function checkDisguiseReveal(sim, unitOwner, npcUnit, isWarp)
+local function checkDisguiseReveal(sim, unitOwner, npcUnit)
 	local x0, y0 = unitOwner:getLocation()
 	local x1, y1 = npcUnit:getLocation()
 	if
@@ -40,10 +40,8 @@ local function checkDisguiseReveal(sim, unitOwner, npcUnit, isWarp)
 		end
 		if unitOwner:canBeInterrupted() then
 			unitOwner:interruptMove(sim)
-			if unitOwner:getTraits().movePath and isWarp then
-				-- process reactions here because moveUnit will bail out before reaching it when interrupted
-				sim:processReactions(unitOwner)
-			end
+			-- process reactions here because interruptable actions will bail out before processReactions when interrupted
+			sim:processReactions(unitOwner)
 		end
 	end
 end
@@ -59,10 +57,10 @@ function item_disguise:onTrigger(sim, evType, evData)
 		if unitOwner and unitOwner:getTraits().disguiseOn then
 			if evData.unit == unitOwner then
 				for _, npcUnit in ipairs(util.tdupe(sim:getNPC():getUnits())) do
-					checkDisguiseReveal(sim, unitOwner, npcUnit, true)
+					checkDisguiseReveal(sim, unitOwner, npcUnit)
 				end
 			elseif evData.unit:isNPC() then
-				checkDisguiseReveal(sim, unitOwner, evData.unit, true)
+				checkDisguiseReveal(sim, unitOwner, evData.unit)
 			end
 		end
 	elseif evType == simdefs.TRG_UNIT_APPEARED then
