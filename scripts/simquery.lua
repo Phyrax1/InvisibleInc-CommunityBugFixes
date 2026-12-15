@@ -79,9 +79,18 @@ function simquery.isUnitUnderOverwatch(target)
     return false
 end
 
+-- vanilla version was inaccurate
+-- should work correctly with infinite vision range with LOSrange == nil
 function simquery.couldUnitSeeCell(sim, unit, cell)
 	local ux, uy = unit:getLocation()
-	-- should work with infinite vision range at LOSrange == nil
-	return sim:getLOS():raycastToCell(ux, uy, cell.x, cell.y, 0, math.pi, unit:getTraits().LOSrange)
+	return sim:getLOS():raycastToCell(
+		ux,
+		uy,
+		cell.x,
+		cell.y,
+		simquery.getFacingRads(simquery.getDirectionFromDelta(cell.x - ux, cell.y - uy)),
+		simquery.getLOSArc(unit) / 2,
+		unit:getTraits().LOSrange
+	)
 end
 
